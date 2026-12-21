@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nolven — Stillform | Silence, Sculpted in Warm Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E1116;
+    --surface: #1A2029;
+    --surface-soft: rgba(26, 32, 41, 0.72);
+    --accent: #D99B52;
+    --accent-glow: rgba(217, 155, 82, 0.28);
+    --text: #ECE8DF;
+    --muted: rgba(236, 232, 223, 0.66);
+    --border: rgba(236, 232, 223, 0.11);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  body { background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+  /* Progress & Sticky Nav */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #f3c98b);
+    z-index: 120; pointer-events: none;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.15rem clamp(1.25rem, 5vw, 4rem);
+    background: rgba(14, 17, 22, 0.62); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); transition: background 0.3s ease;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 0.65rem;
+    font-family: var(--serif); font-size: 1.45rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--text); text-decoration: none;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.82rem;
+    letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.25s ease;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-tag {
+    font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(217, 155, 82, 0.35);
+    padding: 0.4rem 0.85rem; border-radius: 999px;
+  }
+
+  /* 3D Canvas Stage */
+  #hero-canvas-wrap {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(circle at 65% 42%, rgba(217, 155, 82, 0.12), transparent 55%),
+                radial-gradient(circle at 20% 80%, rgba(26, 32, 41, 0.85), transparent 60%);
+  }
+  #three-canvas { width: 100%; height: 100%; display: block; }
+
+  /* Sections */
+  main { position: relative; z-index: 2; }
+  section {
+    position: relative; padding: clamp(5rem, 11vh, 9rem) clamp(1.25rem, 6vw, 5.5rem);
+    max-width: 1360px; margin: 0 auto;
+  }
+  .hero {
+    min-height: 100vh; display: grid; align-items: end;
+    padding-top: 7.5rem; padding-bottom: clamp(4rem, 9vh, 7rem);
+  }
+  .hero-content { max-width: 640px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 0.65rem;
+    font-size: 0.76rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.25rem;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.04; }
+  h1 { font-size: clamp(3.1rem, 7.6vw, 6.4rem); letter-spacing: -0.02em; margin-bottom: 1.35rem; }
+  h1 em { font-style: italic; color: var(--accent); }
+  h2 { font-size: clamp(2.2rem, 4.8vw, 4.1rem); letter-spacing: -0.015em; margin-bottom: 1.15rem; }
+  .lead { font-size: clamp(1rem, 1.3vw, 1.16rem); color: var(--muted); max-width: 52ch; }
+  .hero-meta {
+    margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 2rem;
+    padding-top: 1.5rem; border-top: 1px solid var(--border);
+  }
+  .meta-item span { display: block; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .meta-item strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 500; color: var(--text); }
+
+  /* Marquee */
+  .marquee-wrap {
+    position: relative; z-index: 3; overflow: hidden;
+    background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1.15rem 0;
+  }
+  .marquee-track {
+    display: flex; width: max-content; gap: 3rem;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-track span {
+    font-family: var(--serif); font-size: 1.35rem; letter-spacing: 0.08em;
+    color: var(--text); white-space: nowrap; display: inline-flex; align-items: center; gap: 3rem;
+  }
+  .marquee-track span::after { content: "✦"; color: var(--accent); font-size: 0.85rem; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Split & Cards */
+  .split { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+  .col-6 { grid-column: span 6; }
+  .col-5 { grid-column: span 5; }
+  .col-7 { grid-column: span 7; }
+  .panel {
+    background: var(--surface-soft); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: clamp(1.6rem, 3vw, 2.75rem);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .panel:hover {
+    transform: translateY(-4px); border-color: rgba(217, 155, 82, 0.42);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.38);
+  }
+  .spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.25rem; }
+  .spec-card {
+    background: rgba(14, 17, 22, 0.65); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.35rem; transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .spec-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .spec-num { font-family: var(--serif); font-size: 2rem; color: var(--accent); line-height: 1; margin-bottom: 0.45rem; }
+  .spec-card h3 { font-size: 1.25rem; margin-bottom: 0.35rem; }
+  .spec-card p { font-size: 0.88rem; color: var(--muted); }
+
+  /* Circadian Gradient Bar */
+  .circadian-bar {
+    margin-top: 1.75rem; height: 10px; border-radius: 999px;
+    background: linear-gradient(90deg, #dce6f2 0%, #f1d3a2 48%, #d99b52 78%, #8f4e22 100%);
+    box-shadow: 0 0 24px rgba(217, 155, 82, 0.28);
+  }
+  .circadian-labels {
+    display: flex; justify-content: space-between; margin-top: 0.6rem;
+    font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Ritual List */
+  .ritual-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+  .ritual-item {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.65rem; transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .ritual-item:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .ritual-item svg { width: 34px; height: 34px; stroke: var(--accent); fill: none; stroke-width: 1.4; margin-bottom: 1rem; }
+  .ritual-item h3 { font-size: 1.45rem; margin-bottom: 0.45rem; }
+  .ritual-item p { font-size: 0.9rem; color: var(--muted); }
+
+  /* CTA Section */
+  .cta-box {
+    text-align: center; background: linear-gradient(155deg, rgba(26, 32, 41, 0.9), rgba(14, 17, 22, 0.92));
+    border: 1px solid rgba(217, 155, 82, 0.32); border-radius: 24px;
+    padding: clamp(2.8rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3.5rem);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+  .cta-box .lead { margin: 0 auto 2.2rem; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 0.75rem; cursor: pointer;
+    background: var(--accent); color: #0E1116; border: none; border-radius: 999px;
+    padding: 1.05rem 2.3rem; font-family: var(--sans); font-size: 0.88rem;
+    font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    box-shadow: 0 12px 32px rgba(217, 155, 82, 0.32);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .cta-btn:hover { transform: translateY(-2px); background: #e6ac66; box-shadow: 0 18px 40px rgba(217, 155, 82, 0.44); }
+  .cta-note { margin-top: 1.25rem; font-size: 0.8rem; letter-spacing: 0.1em; color: var(--muted); min-height: 1.4em; }
+
+  footer {
+    position: relative; z-index: 2; max-width: 1360px; margin: 0 auto;
+    padding: 2.2rem clamp(1.25rem, 6vw, 5.5rem) 3.2rem;
+    border-top: 1px solid var(--border); display: flex; flex-wrap: wrap;
+    justify-content: space-between; gap: 1rem; font-size: 0.8rem; color: var(--muted);
+  }
+
+  /* Reveal Animations */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 920px) {
+    .nav-links { display: none; }
+    .col-6, .col-5, .col-7 { grid-column: span 12; }
+    .spec-grid, .ritual-list { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .marquee-track { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .panel, .spec-card, .ritual-item, .cta-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<nav aria-label="Primary">
+  <a href="#hero" class="brand"><span class="brand-dot" aria-hidden="true"></span>Nolven</a>
+  <ul class="nav-links">
+    <li><a href="#acoustics">Acoustics</a></li>
+    <li><a href="#circadian">Circadian</a></li>
+    <li><a href="#craft">Anatomy</a></li>
+    <li><a href="#rituals">Rituals</a></li>
+    <li><a href="#reserve">First Edition</a></li>
+  </ul>
+  <span class="nav-tag">Stillform · Batch 01</span>
+</nav>
+
+<div id="hero-canvas-wrap" aria-hidden="true">
+  <canvas id="three-canvas"></canvas>
+</div>
+
+<main>
+  <!-- 1. Hero Reveal -->
+  <section id="hero" class="hero">
+    <div class="hero-content reveal" data-parallax="0.14">
+      <div class="eyebrow">Nolven Stillform · Acoustic &amp; Circadian Resonator</div>
+      <h1>Silence, sculpted in <em>warm light.</em></h1>
+      <p class="lead">Meet Stillform by Nolven, a screen-free acoustic and circadian desk instrument engineered to quiet busy rooms. One weighted turn shifts your space from deep work to restorative dusk.</p>
+      <div class="hero-meta">
+        <div class="meta-item"><span>Dispersion</span><strong>360° Brass Chambers</strong></div>
+        <div class="meta-item"><span>Spectrum</span><strong>Daylight to Candle Amber</strong></div>
+        <div class="meta-item"><span>Interface</span><strong>Zero Screens · One Dial</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kinetic Marquee Strip -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Three Floating Brass Rings</span><span>Hand-Frosted Amber Core</span><span>Turned Mineral Ceramic</span><span>Weighted Rotary Control</span><span>Five-Year Guarantee</span>
+      <span>Three Floating Brass Rings</span><span>Hand-Frosted Amber Core</span><span>Turned Mineral Ceramic</span><span>Weighted Rotary Control</span><span>Five-Year Guarantee</span>
+    </div>
+  </div>
+
+  <!-- 2. Acoustic Architecture -->
+  <section id="acoustics">
+    <div class="split">
+      <div class="col-6 panel reveal" data-parallax="0.08">
+        <div class="eyebrow">02 · Acoustic Architecture</div>
+        <h2>Three rings of pure resonance.</h2>
+        <p class="lead">Precision-machined brass chambers disperse soft pink noise and natural harmonics evenly across 360 degrees. No harsh speakers, no apps, and no notifications competing for your attention.</p>
+        <div class="spec-grid">
+          <div class="spec-card"><div class="spec-num">360°</div><h3>Radial Field</h3><p>Omnidirectional diffusion fills corners without directional fatigue.</p></div>
+          <div class="spec-card"><div class="spec-num">3×</div><h3>Tuned Rings</h3><p>Concentric brushed-brass tori separate and shape warm harmonics.</p></div>
+          <div class="spec-card"><div class="spec-num">0</div><h3>Distractions</h3><p>Completely offline hardware with no Wi-Fi pairing or screens.</p></div>
+        </div>
+      </div>
+      <div class="col-6" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 3. Circadian Illumination -->
+  <section id="circadian">
+    <div class="split">
+      <div class="col-5" aria-hidden="true"></div>
+      <div class="col-7 panel reveal" data-parallax="-0.07">
+        <div class="eyebrow">03 · Circadian Illumination</div>
+        <h2>Light that follows your rhythm.</h2>
+        <p class="lead">A hand-frosted glass core gradually warms from crisp morning daylight to candlelit amber as evening settles. Built to cue natural focus by day and effortless rest after dark.</p>
+        <div class="circadian-bar" role="img" aria-label="Circadian spectrum from morning daylight to evening candlelit amber"></div>
+        <div class="circadian-labels">
+          <span>Morning Clarity</span><span>Midday Focus</span><span>Golden Dusk</span><span>Restorative Night</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Tactile Craft & Modular Anatomy -->
+  <section id="craft">
+    <div class="split">
+      <div class="col-7 panel reveal" data-parallax="0.06">
+        <div class="eyebrow">04 · Tactile Craft &amp; Modular Anatomy</div>
+        <h2>Built like a keepsake, not a gadget.</h2>
+        <p class="lead">Turned mineral ceramic, brushed brass, and zero disposable plastics come together in a serviceable modular stack. Every component is replaceable so Stillform ages beside you for decades.</p>
+        <div class="spec-grid">
+          <div class="spec-card"><div class="spec-num">01</div><h3>Ceramic Plinth</h3><p>Weighted slate-ceramic base dampens desk vibration.</p></div>
+          <div class="spec-card"><div class="spec-num">02</div><h3>Anodized Core</h3><p>Dark machined column collared by a brass seam ring.</p></div>
+          <div class="spec-card"><div class="spec-num">03</div><h3>Brass Canopy</h3><p>Inverted reflector casts soft downward specular glow.</p></div>
+        </div>
+      </div>
+      <div class="col-5" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 5. Daily Rituals & Controls -->
+  <section id="rituals">
+    <div class="reveal" data-parallax="-0.05">
+      <div class="eyebrow">05 · Daily Rituals &amp; Controls</div>
+      <h2>Dial in your room in seconds.</h2>
+      <p class="lead">Rotate the weighted front dial to blend ambient soundscapes, breathwork pacing, and dimmable amber glow. Designed for studios, bedside tables, and quiet corners everywhere.</p>
+      <div class="ritual-list">
+        <div class="ritual-item">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13"/><circle cx="18" cy="18" r="5"/><line x1="18" y1="5" x2="18" y2="10"/></svg>
+          <h3>Deep Studio Focus</h3>
+          <p>Crisp neutral light paired with low-frequency pink noise masks room chatter effortlessly.</p>
+        </div>
+        <div class="ritual-item">
+          <svg viewBox="0 0 36 36"><path d="M5 18c4-7 9-7 13 0s9 7 13 0"/><path d="M5 24c4-5 9-5 13 0s9 5 13 0" opacity="0.55"/></svg>
+          <h3>Guided Breath Pacing</h3>
+          <p>Subtle rhythmic luminance pulses cue slow exhales without ever glancing at a phone.</p>
+        </div>
+        <div class="ritual-item">
+          <svg viewBox="0 0 36 36"><path d="M23 7a11 11 0 1 0 6 19 9 9 0 1 1-6-19z"/></svg>
+          <h3>Bedside Dusk</h3>
+          <p>Candlelit amber fades gently to darkness as your acoustic chamber settles into silence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. First-Edition Pre-Order -->
+  <section id="reserve">
+    <div class="cta-box reveal">
+      <div class="eyebrow">06 · First-Edition Pre-Order</div>
+      <h2>Reserve the First Edition.</h2>
+      <p class="lead">Each numbered Stillform instrument is hand-calibrated in small batches with acoustic tuning and a five-year guarantee. Join the inaugural release today to claim early-access reservation priority.</p>
+      <button type="button" class="cta-btn" id="reserve-btn">Reserve First Edition <span aria-hidden="true">→</span></button>
+      <p class="cta-note" id="reserve-status">Numbered small-batch release · Hand-calibrated · Five-year guarantee</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Nolven Instruments — Fictional Brand Concept Demo</span>
+  <span>Stillform · Screen-Free Acoustic &amp; Circadian Hardware</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progressBar = document.getElementById('scroll-progress');
+  const parallaxEls = document.querySelectorAll('[data-parallax]');
+  let scrollRatio = 0;
+
+  // Scroll progress & layered parallax
+  function updateScroll() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    if (progressBar) progressBar.style.width = (scrollRatio * 100).toFixed(2) + '%';
+    if (!reducedMotion) {
+      parallaxEls.forEach(el => {
+        const speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+        const rect = el.getBoundingClientRect();
+        const offset = (rect.top - window.innerHeight * 0.5) * speed;
+        el.style.transform = 'translate3d(0,' + offset.toFixed(1) + 'px,0)';
+      });
+    }
+  }
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  updateScroll();
+
+  // Scroll reveal via IntersectionObserver
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.14 });
+    reveals.forEach(el => io.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // Primary CTA interaction
+  const reserveBtn = document.getElementById('reserve-btn');
+  const reserveStatus = document.getElementById('reserve-status');
+  if (reserveBtn && reserveStatus) {
+    reserveBtn.addEventListener('click', () => {
+      reserveBtn.textContent = 'First-Edition Priority Requested ✓';
+      reserveStatus.textContent = 'Your demo reservation interest for Stillform Batch 01 has been noted.';
+    });
+  }
+
+  // Guarded Three.js Hero Object: Nolven Stillform Resonator
+  if (typeof THREE === 'undefined') return;
+  const canvas = document.getElementById('three-canvas');
+  if (!canvas) return;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1.55, 7.6);
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xECE8DF, 0.35));
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.35);
+  keyLight.position.set(5, 7, 5);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x6e85a8, 0.75);
+  rimLight.position.set(-6, 3, -4);
+  scene.add(rimLight);
+  const coreLight = new THREE.PointLight(0xD99B52, 2.8, 9, 1.6);
+  coreLight.position.set(0, 1.25, 0);
+  scene.add(coreLight);
+
+  // Materials
+  const ceramicMat = new THREE.MeshStandardMaterial({ color: 0x1A2029, roughness: 0.72, metalness: 0.12 });
+  const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x11151C, roughness: 0.42, metalness: 0.65 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xD99B52, roughness: 0.28, metalness: 0.88 });
+  const indicatorMat = new THREE.MeshStandardMaterial({ color: 0xECE8DF, roughness: 0.85, metalness: 0.05 });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0xffd29a, emissive: 0xD99B52, emissiveIntensity: 1.45,
+    roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.92
+  });
+
+  // Stillform Assembly
+  const root = new THREE.Group();
+  root.position.set(1.55, -0.55, 0);
+  scene.add(root);
+
+  // 1. Recessed box plinth + stepped front control deck
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 2.6), anodizedMat);
+  plinth.position.y = -0.92;
+  root.add(plinth);
+  const frontDeck = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.92), ceramicMat);
+  frontDeck.position.set(0, -0.78, 1.25);
+  root.add(frontDeck);
+
+  // 2. Wide low slate-ceramic cylinder base
+  const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.56, 0.34, 48), ceramicMat);
+  baseCyl.position.y = -0.68;
+  root.add(baseCyl);
+
+  // 3. Weighted brushed-brass rotary dial + tiny matte indicator sphere
+  const dialGroup = new THREE.Group();
+  dialGroup.position.set(0, -0.6, 1.32);
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.18, 36), brassMat);
+  const indicator = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 16), indicatorMat);
+  indicator.position.set(0, 0.1, 0.17);
+  dialGroup.add(dial, indicator);
+  root.add(dialGroup);
+
+  // 4. Dark anodized vertical cylinder core + slim brass seam ring
+  const coreCol = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 1.85, 36), anodizedMat);
+  coreCol.position.y = 0.42;
+  root.add(coreCol);
+  const seamRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 16, 48), brassMat);
+  seamRing.rotation.x = Math.PI / 2;
+  seamRing.position.y = -0.49;
+  root.add(seamRing);
+
+  // 5. Three floating concentric brushed-brass torus acoustic rings
+  const rings = [];
+  const ringConfigs = [
+    { r: 0.92, y: 0.02 },
+    { r: 1.06, y: 0.46 },
+    { r: 0.96, y: 0.9 }
+  ];
+  ringConfigs.forEach(cfg => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, 0.055, 20, 64), brassMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = cfg.y;
+    ring.userData.baseY = cfg.y;
+    root.add(ring);
+    rings.push(ring);
+  });
+
+  // 6. Frosted warm-amber glowing glass sphere
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 36, 36), glassMat);
+  orb.position.y = 1.26;
+  root.add(orb);
+
+  // 7. Wide shallow inverted brushed-brass cone reflector canopy
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.52, 0.42, 56, 1, false), brassMat);
+  canopy.rotation.x = Math.PI;
+  canopy.position.y = 1.72;
+  root.add(canopy);
+
+  // Mouse reactivity
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  function onResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    root.position.x = window.innerWidth < 920 ? 0 : 1.55;
+  }
+  window.addEventListener('resize', onResize);
+  onResize();
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    mouse.x += (mouse.tx - mouse.x) * 0.06;
+    mouse.y += (mouse.ty - mouse.y) * 0.06;
+
+    // Exploded-view scroll beat (peaks mid-page)
+    const explode = Math.sin(scrollRatio * Math.PI);
+    rings.forEach((ring, i) => {
+      const lift = (i - 1) * 0.36 * explode;
+      const hover = reducedMotion ? 0 : Math.sin(t * 1.4 + i * 1.1) * 0.025;
+      ring.position.y = ring.userData.baseY + lift + hover;
+      ring.rotation.z = t * (0.12 + i * 0.04) * (reducedMotion ? 0 : 1);
+    });
+    canopy.position.y = 1.72 + explode * 0.42;
+    orb.position.y = 1.26 + explode * 0.16;
+    coreLight.position.y = orb.position.y;
+
+    // Gentle circadian pulse
+    const pulse = reducedMotion ? 1.45 : 1.25 + Math.sin(t * 1.8) * 0.35;
+    glassMat.emissiveIntensity = pulse;
+    coreLight.intensity = 2.3 + (pulse - 1.25) * 1.4;
+
+    // Orbit, mouse tilt & dial rotation
+    const baseSpin = reducedMotion ? 0 : t * 0.22;
+    root.rotation.y = baseSpin + scrollRatio * Math.PI * 1.85 + mouse.x * 0.45;
+    root.rotation.x = 0.12 + mouse.y * 0.18;
+    dialGroup.rotation.y = scrollRatio * Math.PI * 2.5;
+
+    if (window.innerWidth >= 920) {
+      root.position.x = 1.55 - Math.sin(scrollRatio * Math.PI * 2) * 1.15;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
